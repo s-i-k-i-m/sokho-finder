@@ -1,0 +1,12 @@
+{
+    "modules": {
+        "native": true,
+        "sherlock": true,
+        "maigret": true,
+        "holehe": true,
+        "theharvester": true,
+        "subfinder": true,
+        "phoneinfoga": true,
+        "exiftool": true
+    }
+}

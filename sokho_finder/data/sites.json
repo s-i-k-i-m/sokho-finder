@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "notes": "Sites probed by the native username scanner. 'url' is fetched, 'profile' is what gets reported (defaults to url). 'error_text' marks soft-404 pages. 'reliable' false means the site may show an anti-bot page instead of a real 404.",
+  "sites": [
+    {
+      "name": "GitHub",
+      "category": "code",
+      "url": "https://github.com/{username}",
+      "error_text": ["Not Found"],
+      "reliable": true
+    },
+    {
+      "name": "GitLab",
+      "category": "code",
+      "url": "https://gitlab.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Bitbucket",
+      "category": "code",
+      "url": "https://bitbucket.org/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "Codeberg",
+      "category": "code",
+      "url": "https://codeberg.org/{username}",
+      "reliable": true
+    },
+    {
+      "name": "SourceForge",
+      "category": "code",
+      "url": "https://sourceforge.net/u/{username}/profile",
+      "reliable": false,
+      "note": "May redirect to a generic profile page."
+    },
+    {
+      "name": "Launchpad",
+      "category": "code",
+      "url": "https://launchpad.net/~{username}",
+      "reliable": true
+    },
+    {
+      "name": "Replit",
+      "category": "code",
+      "url": "https://replit.com/@{username}",
+      "reliable": true
+    },
+    {
+      "name": "HuggingFace",
+      "category": "code",
+      "url": "https://huggingface.co/{username}",
+      "reliable": true
+    },
+    {
+      "name": "PyPI",
+      "category": "code",
+      "url": "https://pypi.org/user/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "npm",
+      "category": "code",
+      "url": "https://www.npmjs.com/~{username}",
+      "reliable": true
+    },
+    {
+      "name": "Docker Hub",
+      "category": "code",
+      "url": "https://hub.docker.com/v2/users/{username}/",
+      "profile": "https://hub.docker.com/u/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Kaggle",
+      "category": "code",
+      "url": "https://www.kaggle.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "CodePen",
+      "category": "code",
+      "url": "https://codepen.io/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Keybase",
+      "category": "code",
+      "url": "https://keybase.io/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Reddit",
+      "category": "social",
+      "url": "https://www.reddit.com/user/{username}/",
+      "reliable": false,
+      "note": "Reddit often answers 403 to non-browser clients."
+    },
+    {
+      "name": "Hacker News",
+      "category": "social",
+      "url": "https://news.ycombinator.com/user?id={username}",
+      "error_text": ["No such user."],
+      "reliable": true
+    },
+    {
+      "name": "Lobsters",
+      "category": "social",
+      "url": "https://lobste.rs/~{username}",
+      "reliable": true
+    },
+    {
+      "name": "Bluesky",
+      "category": "social",
+      "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle={username_lower}.bsky.social",
+      "profile": "https://bsky.app/profile/{username_lower}.bsky.social",
+      "not_found_status": [400, 404],
+      "reliable": true
+    },
+    {
+      "name": "Pinterest",
+      "category": "social",
+      "url": "https://www.pinterest.com/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "About.me",
+      "category": "social",
+      "url": "https://about.me/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Linktree",
+      "category": "social",
+      "url": "https://linktr.ee/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Gravatar",
+      "category": "social",
+      "url": "https://gravatar.com/{username}",
+      "reliable": false,
+      "note": "Gravatar profile pages may answer 200 for unknown users."
+    },
+    {
+      "name": "Patreon",
+      "category": "social",
+      "url": "https://www.patreon.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Ko-fi",
+      "category": "social",
+      "url": "https://ko-fi.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Buy Me a Coffee",
+      "category": "social",
+      "url": "https://buymeacoffee.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Fiverr",
+      "category": "social",
+      "url": "https://www.fiverr.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Etsy",
+      "category": "social",
+      "url": "https://www.etsy.com/shop/{username}",
+      "reliable": true
+    },
+    {
+      "name": "eBay",
+      "category": "social",
+      "url": "https://www.ebay.com/usr/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Trello",
+      "category": "social",
+      "url": "https://trello.com/{username}",
+      "reliable": false,
+      "note": "Trello serves an app shell for unknown boards."
+    },
+    {
+      "name": "Dribbble",
+      "category": "creative",
+      "url": "https://dribbble.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Behance",
+      "category": "creative",
+      "url": "https://www.behance.net/{username}",
+      "reliable": true
+    },
+    {
+      "name": "DeviantArt",
+      "category": "creative",
+      "url": "https://www.deviantart.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Flickr",
+      "category": "creative",
+      "url": "https://www.flickr.com/people/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "500px",
+      "category": "creative",
+      "url": "https://500px.com/p/{username}",
+      "reliable": true
+    },
+    {
+      "name": "YouTube",
+      "category": "media",
+      "url": "https://www.youtube.com/@{username}",
+      "reliable": true
+    },
+    {
+      "name": "Vimeo",
+      "category": "media",
+      "url": "https://vimeo.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Rumble",
+      "category": "media",
+      "url": "https://rumble.com/user/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Dailymotion",
+      "category": "media",
+      "url": "https://www.dailymotion.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "SoundCloud",
+      "category": "media",
+      "url": "https://soundcloud.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Mixcloud",
+      "category": "media",
+      "url": "https://www.mixcloud.com/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "Last.fm",
+      "category": "media",
+      "url": "https://www.last.fm/user/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Twitch",
+      "category": "media",
+      "url": "https://www.twitch.tv/{username}",
+      "reliable": false,
+      "note": "Twitch may answer 200 for unknown channels."
+    },
+    {
+      "name": "Medium",
+      "category": "writing",
+      "url": "https://medium.com/@{username}",
+      "reliable": true
+    },
+    {
+      "name": "Substack",
+      "category": "writing",
+      "url": "https://{username_lower}.substack.com",
+      "reliable": true
+    },
+    {
+      "name": "WordPress",
+      "category": "writing",
+      "url": "https://{username_lower}.wordpress.com",
+      "reliable": true
+    },
+    {
+      "name": "Goodreads",
+      "category": "writing",
+      "url": "https://www.goodreads.com/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Letterboxd",
+      "category": "writing",
+      "url": "https://letterboxd.com/{username}/",
+      "reliable": true
+    },
+    {
+      "name": "SlideShare",
+      "category": "writing",
+      "url": "https://www.slideshare.net/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Scribd",
+      "category": "writing",
+      "url": "https://www.scribd.com/{username}",
+      "reliable": false,
+      "note": "Scribd may answer 200 for unknown profiles."
+    },
+    {
+      "name": "Steam",
+      "category": "gaming",
+      "url": "https://steamcommunity.com/id/{username}",
+      "error_text": ["The specified profile could not be found."],
+      "reliable": true
+    },
+    {
+      "name": "Chess.com",
+      "category": "gaming",
+      "url": "https://www.chess.com/member/{username}",
+      "reliable": true
+    },
+    {
+      "name": "Lichess",
+      "category": "gaming",
+      "url": "https://lichess.org/@/{username}",
+      "reliable": true
+    },
+    {
+      "name": "TryHackMe",
+      "category": "gaming",
+      "url": "https://tryhackme.com/p/{username}",
+      "reliable": true
+    }
+  ]
+}
