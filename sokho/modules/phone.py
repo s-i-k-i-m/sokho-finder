@@ -1,4 +1,4 @@
-"""ماژول OSINT شماره تلفن: تحلیل مخابراتی (با fallback داخلی)، لینک پیام‌رسان‌ها و ابزارهای مکمل."""
+"""Phone OSINT module: telecom metadata (with built-in fallback), messaging links, and Ignorant support."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ LINE_TYPE_LABELS = {
 
 
 def _fallback_parse(number: str) -> dict[str, Any]:
-    """تحلیلگر پایه داخلی بدون نیاز به پکیج خارجی."""
+    """Built-in fallback parser when phonenumbers is not installed."""
     digits = re.sub(r"\D", "", number)
     if number.strip().startswith("09") and len(digits) == 11:
         digits = "98" + digits[1:]
@@ -102,7 +102,7 @@ def _fallback_parse(number: str) -> dict[str, Any]:
         elif len(national) >= 8:
             line_type = "FIXED_LINE"
 
-    valid = len(digits) >= 8 and len(digits) <= 15
+    valid = 8 <= len(digits) <= 15
     return {
         "valid": valid,
         "e164": e164,
@@ -129,7 +129,7 @@ def _build_messaging_links(e164: str) -> dict[str, str]:
 
 
 def run_phone_osint(number: str, scan_social: bool = False) -> dict[str, Any]:
-    """تحلیل شماره تلفن (کد کشور، اپراتور، نوع خط، لینک پیام‌رسان‌ها و ابزار Ignorant)."""
+    """Analyze a phone number for carrier/region metadata, messaging links, and optional Ignorant scan."""
     result: dict[str, Any] = {
         "input": number,
         "valid": False,
@@ -171,10 +171,10 @@ def run_phone_osint(number: str, scan_social: bool = False) -> dict[str, Any]:
         )
     except ImportError:
         result.update(_fallback_parse(number))
-        result["note"] = "برای پوشش جهانی کامل‌تر می‌توانید پکیج phonenumbers را نصب کنید."
+        result["note"] = "Install phonenumbers for full global carrier/region coverage."
     except Exception as exc:
         result.update(_fallback_parse(number))
-        result["warning"] = f"خطا در تحلیل دقیق شماره تلفن: {exc}"
+        result["warning"] = f"Phone parse error: {exc}"
 
     if result.get("e164"):
         result["messaging_links"] = _build_messaging_links(str(result["e164"]))
@@ -193,6 +193,6 @@ def run_phone_osint(number: str, scan_social: bool = False) -> dict[str, Any]:
             except Exception as exc:
                 result["social"] = {"error": str(exc)}
         else:
-            result["social"] = {"info": "ابزار ignorant روی سیستم نصب نیست."}
+            result["social"] = {"info": "ignorant CLI is not installed on PATH."}
 
     return result

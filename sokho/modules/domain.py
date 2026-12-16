@@ -1,4 +1,4 @@
-"""ماژول OSINT دامنه: DNS، امنیت ایمیل، RDAP، شفافیت گواهی (crt.sh)، SSL و آنالیز HTTP."""
+"""Domain OSINT module: DNS (DoH), email security, RDAP, crt.sh CT logs, Wayback, SSL, and HTTP."""
 
 from __future__ import annotations
 
@@ -170,7 +170,6 @@ def _inspect_http(domain: str) -> dict[str, Any]:
                 if marker in lower_html and label not in tech:
                     tech.append(label)
 
-            # بررسی robots.txt
             has_robots = False
             try:
                 rob = requests.get(f"{scheme}://{domain}/robots.txt", headers=DEFAULT_HEADERS, timeout=4)
@@ -196,7 +195,7 @@ def _inspect_http(domain: str) -> dict[str, Any]:
 
 
 def run_domain_recon(target: str, passive_only: bool = True) -> dict[str, Any]:
-    """شناسایی کامل دامنه: DNS، امنیت ایمیل، RDAP، crt.sh، Wayback و بررسی اکتیو SSL/HTTP."""
+    """Perform domain reconnaissance across DNS, RDAP, crt.sh, Wayback, SSL, and HTTP."""
     clean_domain = target.strip().lower().removeprefix("https://").removeprefix("http://").split("/")[0]
     result: dict[str, Any] = {
         "domain": clean_domain,
@@ -212,7 +211,6 @@ def run_domain_recon(target: str, passive_only: bool = True) -> dict[str, Any]:
         "pivots": {"emails": [], "ips": [], "social": {}, "san_domains": []},
     }
 
-    # استعلام موازی منابع پسیو
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         f_a = pool.submit(doh_query, clean_domain, "A")
         f_aaaa = pool.submit(doh_query, clean_domain, "AAAA")
@@ -239,7 +237,7 @@ def run_domain_recon(target: str, passive_only: bool = True) -> dict[str, Any]:
             _, _, ips = socket.gethostbyname_ex(clean_domain)
             a_recs = sorted(set(ips))
         except socket.gaierror as exc:
-            result["warning"] = f"خطا در رزولوشن DNS: {exc}"
+            result["warning"] = f"DNS resolution failed: {exc}"
 
     result["ips"] = sorted(set(a_recs))
     result["dns"] = {
@@ -264,7 +262,7 @@ def run_domain_recon(target: str, passive_only: bool = True) -> dict[str, Any]:
                 if line.strip():
                     subdomains.add(line.strip().lower())
         except Exception as exc:
-            result["warning"] = f"خطا در اجرای subfinder: {exc}"
+            result["warning"] = f"subfinder error: {exc}"
 
     result["subdomains"] = sorted(subdomains)
 
@@ -275,7 +273,6 @@ def run_domain_recon(target: str, passive_only: bool = True) -> dict[str, Any]:
             result["ssl"] = {}
         result["http"] = _inspect_http(clean_domain)
 
-    # استخراج سرنخ‌های قابل پیگیری (Pivots)
     result["pivots"] = {
         "ips": result["ips"],
         "emails": result["http"].get("extracted_emails", []),

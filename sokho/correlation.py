@@ -1,4 +1,4 @@
-"""موتور همبستگی اطلاعات (Correlation) و ساخت گراف موجودیت‌ها برای Sokho Finder."""
+"""Entity correlation and intelligence graph builder for Sokho Finder."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Any
 
 
 def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
-    """تبدیل نتایج تمام ماژول‌ها به گراف ارتباطی، یافته‌های کلیدی و سرنخ‌های بعدی."""
+    """Correlate module outputs into an entity graph, key findings, and exposure score."""
     nodes: dict[str, dict[str, Any]] = {}
     edges: list[dict[str, str]] = []
     seen_edges: set[tuple[str, str, str]] = set()
@@ -22,12 +22,11 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
             seen_edges.add(key)
             edges.append({"source": src, "target": dst, "relation": relation})
 
-    # 1. نام کاربری
     u_data = scan_results.get("username")
     if isinstance(u_data, dict) and u_data.get("target"):
         uname = u_data["target"]
         u_id = f"user:{uname}"
-        add_node(u_id, uname, "username", f"{u_data.get('match_count', 0)} پروفایل")
+        add_node(u_id, uname, "username", f"{u_data.get('match_count', 0)} profiles")
 
         for m in u_data.get("matches", [])[:25]:
             site = m.get("site")
@@ -39,20 +38,19 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
         piv = u_data.get("pivots", {})
         for em in piv.get("emails", []):
             e_id = f"email:{em}"
-            add_node(e_id, em, "email", "استخراج از پروفایل")
+            add_node(e_id, em, "email", "Extracted from profile")
             add_edge(u_id, e_id, "exposed_email")
-            findings.append({"severity": "medium", "title": f"افشای ایمیل مرتبط با {uname}", "detail": em})
+            findings.append({"severity": "medium", "title": f"Email exposed via {uname}", "detail": em})
         for dom in piv.get("domains", []):
             d_id = f"domain:{dom}"
-            add_node(d_id, dom, "domain", "وب‌سایت/لینک پروفایل")
+            add_node(d_id, dom, "domain", "Profile website/proof")
             add_edge(u_id, d_id, "links_to")
 
-    # 2. ایمیل
     em_data = scan_results.get("email")
     if isinstance(em_data, dict) and em_data.get("email"):
         em = em_data["email"]
         e_id = f"email:{em}"
-        add_node(e_id, em, "email", "بررسی ایمیل")
+        add_node(e_id, em, "email", "Email target")
         dom = em_data.get("domain")
         if dom:
             d_id = f"domain:{dom}"
@@ -65,7 +63,7 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
             g_id = f"person:{gname}"
             add_node(g_id, gname, "person", grav.get("location") or "")
             add_edge(e_id, g_id, "gravatar_identity")
-            findings.append({"severity": "info", "title": "پروفایل Gravatar یافت شد", "detail": gname})
+            findings.append({"severity": "info", "title": "Gravatar profile discovered", "detail": gname})
 
         for gh in em_data.get("github_accounts", []):
             gh_user = gh.get("username")
@@ -75,21 +73,19 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
                 add_edge(e_id, gh_id, "linked_github")
 
         if em_data.get("is_disposable"):
-            findings.append({"severity": "low", "title": "ایمیل یک‌بارمصرف (Disposable)", "detail": em})
+            findings.append({"severity": "low", "title": "Disposable email provider", "detail": em})
 
-    # 3. تلفن
     ph_data = scan_results.get("phone")
     if isinstance(ph_data, dict) and ph_data.get("e164"):
         num = ph_data["e164"]
         p_id = f"phone:{num}"
         add_node(p_id, num, "phone", f"{ph_data.get('country', '')} | {ph_data.get('carrier', '')}")
 
-    # 4. دامنه
     dom_data = scan_results.get("domain")
     if isinstance(dom_data, dict) and dom_data.get("domain"):
         dom = dom_data["domain"]
         d_id = f"domain:{dom}"
-        add_node(d_id, dom, "domain", f"{len(dom_data.get('subdomains', []))} زیردامنه")
+        add_node(d_id, dom, "domain", f"{len(dom_data.get('subdomains', []))} subdomains")
         for ip in dom_data.get("ips", []):
             ip_id = f"ip:{ip}"
             add_node(ip_id, ip, "ip")
@@ -103,8 +99,8 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
         if em_sec.get("grade") == "F":
             findings.append({
                 "severity": "medium",
-                "title": f"ضعف امنیت ایمیل دامنه {dom} (Grade F)",
-                "detail": "رکوردهای SPF/DMARC کامل نیستند و امکان Spoofing وجود دارد.",
+                "title": f"Weak email security on {dom} (Grade F)",
+                "detail": "Missing or weak SPF/DMARC records; domain may be susceptible to spoofing.",
             })
 
         http_info = dom_data.get("http", {})
@@ -112,15 +108,14 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
         if len(missing_sec) >= 4:
             findings.append({
                 "severity": "low",
-                "title": f"کمبود هدرهای امنیتی HTTP در {dom}",
+                "title": f"Missing HTTP security headers on {dom}",
                 "detail": ", ".join(missing_sec[:5]),
             })
         for ex_em in http_info.get("extracted_emails", []):
             ex_id = f"email:{ex_em}"
-            add_node(ex_id, ex_em, "email", "استخراج از صفحه وب")
+            add_node(ex_id, ex_em, "email", "Extracted from webpage")
             add_edge(d_id, ex_id, "publishes_email")
 
-    # 5. آدرس IP
     ip_data = scan_results.get("ip")
     if isinstance(ip_data, dict) and ip_data.get("ip"):
         ip = ip_data["ip"]
@@ -135,11 +130,10 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
         if risky:
             findings.append({
                 "severity": "high",
-                "title": f"پورت‌های حساس باز روی {ip}",
+                "title": f"Sensitive open ports on {ip}",
                 "detail": f"Ports: {', '.join(map(str, risky))}",
             })
 
-    # 6. متادیتای تصویر
     img_data = scan_results.get("image")
     if isinstance(img_data, dict) and img_data.get("exists"):
         fname = img_data.get("filename", "image")
@@ -153,11 +147,10 @@ def build_intelligence_graph(scan_results: dict[str, Any]) -> dict[str, Any]:
             add_edge(img_id, loc_id, "exif_gps")
             findings.append({
                 "severity": "high",
-                "title": f"مختصات GPS در متادیتای فایل {fname}",
+                "title": f"GPS coordinates leaked in EXIF of {fname}",
                 "detail": gps.get("maps_url", loc_label),
             })
 
-    # محاسبه امتیاز کلی سطح تماس (Exposure Score)
     weights = {"high": 25, "medium": 15, "low": 7, "info": 3}
     exposure_score = min(100, sum(weights.get(f["severity"], 5) for f in findings) + min(20, len(nodes)))
 

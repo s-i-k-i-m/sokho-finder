@@ -1,4 +1,4 @@
-"""ماژول تحلیل متادیتای تصویر و فایل (هش‌ها، EXIF و مختصات GPS)."""
+"""File and image metadata module: cryptographic hashes, EXIF tags, and GPS extraction."""
 
 from __future__ import annotations
 
@@ -105,9 +105,9 @@ def _extract_exif_pillow(file_path: Path) -> dict[str, Any]:
 
 
 def run_image_metadata(file_path: Path) -> dict[str, Any]:
-    """استخراج هش‌ها و متادیتای EXIF / GPS از فایل یا تصویر."""
+    """Compute file hashes and extract EXIF/GPS metadata from an image or file."""
     if not file_path.exists() or not file_path.is_file():
-        return {"path": str(file_path), "exists": False, "warning": "فایل مورد نظر یافت نشد."}
+        return {"path": str(file_path), "exists": False, "warning": "Target file not found."}
 
     result: dict[str, Any] = {
         "path": str(file_path),
@@ -127,10 +127,8 @@ def run_image_metadata(file_path: Path) -> dict[str, Any]:
         except ImportError:
             continue
         except Exception as exc:
-            result["warning"] = f"خطا در خواندن متادیتای EXIF: {exc}"
+            result["warning"] = f"EXIF extraction failed: {exc}"
             return result
 
-    result["note"] = (
-        "برای استخراج کامل EXIF تصاویر، پکیج pillow یا ExifRead را نصب کنید."
-    )
+    result["note"] = "Install pillow or ExifRead to extract full EXIF metadata."
     return result

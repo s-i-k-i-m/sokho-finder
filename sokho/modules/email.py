@@ -1,4 +1,4 @@
-"""ماژول OSINT ایمیل: اعتبارسنجی، امنیت دامنه، Gravatar، GitHub و بررسی نشت."""
+"""Email OSINT module: syntax, domain MX/SPF/DMARC, Gravatar, GitHub, and breach checks."""
 
 from __future__ import annotations
 
@@ -132,20 +132,20 @@ def _check_breaches(email_normalized: str) -> dict[str, Any]:
 
     if not breach_info["checked"]:
         breach_info["note"] = (
-            "برای استعلام خودکار نشت دیتا، متغیر محیطی HIBP_API_KEY را تنظیم یا ابزار h8mail را نصب کنید."
+            "Set HIBP_API_KEY environment variable or install h8mail to enable automated breach checks."
         )
     return breach_info
 
 
 def run_email_osint(email: str, check_breach: bool = False) -> dict[str, Any]:
-    """تحلیل جامع ایمیل: ساختار، MX/SPF/DMARC، Gravatar، GitHub و نشت اطلاعات."""
+    """Run comprehensive email OSINT: syntax, MX/SPF/DMARC, Gravatar, GitHub, and breaches."""
     normalized = email.strip().lower()
     match = EMAIL_SYNTAX_RE.match(normalized)
     if not match:
         return {
             "email": email,
             "valid_syntax": False,
-            "warning": "فرمت ایمیل واردشده معتبر نیست.",
+            "warning": "Invalid email address syntax.",
         }
 
     local_part, domain = normalized.split("@", 1)

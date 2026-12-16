@@ -1,1 +1,1 @@
-"""ماژول‌های تخصصی جمع‌آوری اطلاعات (OSINT) در Sokho Finder."""
+"""Specialized OSINT collection modules for Sokho Finder."""

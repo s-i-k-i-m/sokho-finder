@@ -1,4 +1,4 @@
-"""توابع کمکی مشترک برای درخواست‌های شبکه، DNS-over-HTTPS و استخراج موجودیت‌ها."""
+"""Shared helpers for HTTP requests, DNS-over-HTTPS queries, and entity extraction."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any, Optional
 import requests
 
 DEFAULT_HEADERS = {
-    "User-Agent": "SokhoFinder/2.0 (OSINT Recon Framework; +https://github.com/sokho-finder)",
+    "User-Agent": "SokhoFinder/2.0 (OSINT Recon Framework; +https://github.com/s-i-k-i-m/sokho-finder)",
     "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
 }
 
@@ -27,7 +27,7 @@ SOCIAL_PATTERNS: dict[str, re.Pattern[str]] = {
 
 
 def build_session(proxy: Optional[str] = None) -> requests.Session:
-    """ساخت Session استاندارد با هدر مناسب و پشتیبانی اختیاری از پروکسی."""
+    """Create a configured requests session with optional proxy support."""
     session = requests.Session()
     session.headers.update(DEFAULT_HEADERS)
     if proxy:
@@ -43,7 +43,7 @@ def fetch_json(
     headers: Optional[dict[str, str]] = None,
     proxy: Optional[str] = None,
 ) -> tuple[Optional[Any], Optional[str]]:
-    """دریافت ایمن JSON از API بدون کرش کردن جریان برنامه."""
+    """Safely fetch and decode JSON from an HTTP endpoint."""
     try:
         with build_session(proxy=proxy) as session:
             resp = session.get(url, params=params, headers=headers, timeout=timeout)
@@ -53,11 +53,11 @@ def fetch_json(
     except requests.RequestException as exc:
         return None, str(exc)
     except ValueError:
-        return None, "پاسخ JSON معتبر نبود"
+        return None, "Invalid JSON response"
 
 
 def doh_query(domain: str, record_type: str = "A", timeout: int = 8) -> list[str]:
-    """استعلام DNS از طریق DNS-over-HTTPS (Google DoH و Cloudflare fallback)."""
+    """Resolve DNS records via DNS-over-HTTPS (Google DoH with Cloudflare fallback)."""
     endpoints = [
         ("https://dns.google/resolve", {"name": domain, "type": record_type}),
         ("https://cloudflare-dns.com/dns-query", {"name": domain, "type": record_type}),
@@ -80,7 +80,7 @@ def doh_query(domain: str, record_type: str = "A", timeout: int = 8) -> list[str
 
 
 def extract_emails(text: str) -> list[str]:
-    """استخراج ایمیل‌های یکتا از متن."""
+    """Extract unique email addresses from text while filtering asset filenames."""
     ignored_exts = (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".css", ".js")
     found = {
         m.lower()
@@ -91,7 +91,7 @@ def extract_emails(text: str) -> list[str]:
 
 
 def extract_social_links(text: str) -> dict[str, list[str]]:
-    """استخراج لینک‌ها و آیدی‌های شبکه‌های اجتماعی از متن HTML یا پروفایل."""
+    """Extract social platform handles from HTML or profile text."""
     results: dict[str, list[str]] = {}
     for platform, pattern in SOCIAL_PATTERNS.items():
         handles = sorted({match for match in pattern.findall(text) if match})

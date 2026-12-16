@@ -1,4 +1,4 @@
-"""هماهنگ‌کننده ماژول‌های اجرایی OSINT و اسکن ترکیبی برای Sokho Finder."""
+"""Execution orchestrator for OSINT modules and multi-vector auto-pivoting."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def run_sherlock(
     timeout: int = 10,
     enrich: bool = True,
 ) -> dict[str, Any]:
-    """رابط سازگار با نسخه قبلی برای اجرای OSINT نام کاربری."""
+    """Compatibility wrapper for running username OSINT."""
     return run_username_osint(
         target=target,
         sites=sites,
@@ -45,7 +45,7 @@ def run_combined_scan(
     check_breach: bool = False,
     auto_pivot: bool = True,
 ) -> dict[str, Any]:
-    """اجرای موازی ماژول‌های انتخاب‌شده، انجام Auto-Pivot و تولید گراف همبستگی."""
+    """Run selected OSINT modules concurrently, perform 1-hop auto-pivot, and correlate entities."""
     combined: dict[str, Any] = {}
     tasks: dict[str, concurrent.futures.Future[dict[str, Any]]] = {}
 
@@ -66,7 +66,6 @@ def run_combined_scan(
         for key, fut in tasks.items():
             combined[key] = fut.result()
 
-    # پیگیری خودکار سرنخ‌های تازه کشف‌شده (Auto-Pivot 1-hop)
     if auto_pivot:
         pivoted: dict[str, Any] = {}
         if not email and "username" in combined:

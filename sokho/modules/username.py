@@ -1,4 +1,4 @@
-"""ماژول OSINT نام کاربری: Sherlock + استخراج متادیتا و سرنخ از پلتفرم‌ها."""
+"""Username OSINT module: Sherlock runner + concurrent metadata enrichment."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from sokho.utils import DEFAULT_HEADERS, extract_emails, extract_social_links, f
 
 
 def _parse_sherlock_stdout(stdout: str) -> list[dict[str, str]]:
-    """استخراج پروفایل‌های یافت‌شده از خروجی متنی Sherlock."""
+    """Extract matched profiles from Sherlock stdout output."""
     matches: list[dict[str, str]] = []
     for line in stdout.splitlines():
         line = line.strip()
@@ -25,7 +25,7 @@ def _parse_sherlock_stdout(stdout: str) -> list[dict[str, str]]:
             if ":" in body:
                 site, url = body.split(":", 1)
                 matches.append(
-                    {"site": site.strip(), "url": url.strip(), "status": "یافت شد"}
+                    {"site": site.strip(), "url": url.strip(), "status": "Found"}
                 )
     return matches
 
@@ -39,7 +39,6 @@ def _enrich_github(target: str, proxy: Optional[str], timeout: int) -> Optional[
     if profile.get("email"):
         emails.add(str(profile["email"]).lower())
 
-    # بررسی رویدادهای عمومی برای یافتن ایمیل در کامیت‌ها
     events, _ = fetch_json(
         f"https://api.github.com/users/{target}/events/public?per_page=15",
         timeout=timeout,
@@ -216,7 +215,7 @@ def enrich_username_profiles(
     proxy: Optional[str] = None,
     timeout: int = 8,
 ) -> dict[str, Any]:
-    """بررسی سریع پلتفرم‌های کلیدی و استخراج متادیتا و سرنخ‌های قابل پیگیری."""
+    """Query key platforms concurrently to extract profile metadata and pivot leads."""
     probes = [
         _enrich_github,
         _enrich_gitlab,
@@ -247,12 +246,11 @@ def enrich_username_profiles(
             discovered_names.add(str(prof["name"]).strip())
         for em in prof.get("emails", []) or []:
             discovered_emails.add(em)
-        for text_field in ("bio",):
-            val = str(prof.get(text_field) or "")
-            for em in extract_emails(val):
-                discovered_emails.add(em)
-            for plat, handles in extract_social_links(val).items():
-                linked_handles.setdefault(plat, set()).update(handles)
+        val = str(prof.get("bio") or "")
+        for em in extract_emails(val):
+            discovered_emails.add(em)
+        for plat, handles in extract_social_links(val).items():
+            linked_handles.setdefault(plat, set()).update(handles)
         if prof.get("twitter"):
             linked_handles.setdefault("twitter", set()).add(str(prof["twitter"]).lstrip("@"))
         if prof.get("github"):
@@ -285,7 +283,7 @@ def run_username_osint(
     enrich: bool = True,
     use_sherlock: bool = True,
 ) -> dict[str, Any]:
-    """اجرای کامل OSINT نام کاربری: هسته Sherlock + غنی‌سازی متادیتا."""
+    """Run full username OSINT via Sherlock plus metadata enrichment."""
     matches: list[dict[str, str]] = []
     warnings: list[str] = []
     return_code: Optional[int] = None
@@ -316,22 +314,21 @@ def run_username_osint(
             if proc.returncode != 0 and not matches and proc.stderr:
                 warnings.append(proc.stderr.strip().splitlines()[-1])
         except FileNotFoundError:
-            warnings.append("پکیج یا دستور sherlock یافت نشد.")
+            warnings.append("sherlock executable/package not found.")
         except subprocess.TimeoutExpired:
-            warnings.append("زمان اجرای Sherlock به پایان رسید.")
+            warnings.append("Sherlock execution timed out.")
 
     enriched_data: dict[str, Any] = {"profiles": [], "pivots": {}}
     if enrich:
         enriched_data = enrich_username_profiles(
             target=target, proxy=proxy, timeout=min(timeout, 10)
         )
-        # ادغام پروفایل‌های غنی‌شده در لیست matches اگر در Sherlock نبودند
         seen_sites = {m["site"].lower() for m in matches}
         for prof in enriched_data["profiles"]:
             plat = prof["platform"]
             if plat.lower() not in seen_sites and prof.get("url"):
                 matches.append(
-                    {"site": plat, "url": str(prof["url"]), "status": "تأیید و غنی‌سازی شد"}
+                    {"site": plat, "url": str(prof["url"]), "status": "Verified & Enriched"}
                 )
 
     result: dict[str, Any] = {

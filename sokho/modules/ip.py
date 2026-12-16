@@ -1,4 +1,4 @@
-"""ماژول OSINT آدرس IP و شبکه: ژئولوکیشن، ASN، RDAP، Reverse DNS و اسکن پورت اختیاری."""
+"""IP & Network OSINT module: geolocation, ASN, RDAP, reverse DNS, and optional port probing."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def _probe_port(ip: str, port: int, timeout: float = 1.2) -> dict[str, Any] | No
 
 
 def run_ip_recon(target: str, scan_ports: bool = False) -> dict[str, Any]:
-    """بررسی کامل آدرس IP (یا هاست): ژئولوکیشن، ASN، Reverse DNS و اسکن پورت اختیاری."""
+    """Gather geolocation, ASN, RDAP, reverse DNS, and optional open ports for an IP or host."""
     clean_target = target.strip()
     resolved_ip = clean_target
     try:
@@ -60,7 +60,7 @@ def run_ip_recon(target: str, scan_ports: bool = False) -> dict[str, Any]:
         try:
             resolved_ip = socket.gethostbyname(clean_target)
         except socket.gaierror as exc:
-            return {"target": clean_target, "valid": False, "warning": f"رزولوشن IP ناموفق بود: {exc}"}
+            return {"target": clean_target, "valid": False, "warning": f"IP resolution failed: {exc}"}
 
     ip_obj = ipaddress.ip_address(resolved_ip)
     reverse_dns = "-"
@@ -100,7 +100,7 @@ def run_ip_recon(target: str, scan_ports: bool = False) -> dict[str, Any]:
         rdap_info = {
             "network_name": rdap_data.get("name"),
             "handle": rdap_data.get("handle"),
-            "cidr": rdap_data.get("startAddress", "") + " - " + rdap_data.get("endAddress", ""),
+            "cidr": f"{rdap_data.get('startAddress', '')} - {rdap_data.get('endAddress', '')}",
             "country": rdap_data.get("country"),
         }
 

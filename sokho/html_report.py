@@ -1,4 +1,4 @@
-"""تولیدکننده گزارش تعاملی HTML (داشبورد آفلاین OSINT) با تم Catppuccin Mocha."""
+"""Self-contained interactive HTML OSINT dossier generator (Catppuccin Mocha theme)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 
 
 def render_html_dossier(report: dict[str, Any]) -> str:
-    """تبدیل دیکشنری گزارش به یک فایل HTML مستقل و تعاملی با گراف ارتباطی SVG."""
+    """Render report dictionary as an offline interactive HTML dashboard with SVG entity graph."""
     mode = html.escape(str(report.get("mode", "scan")))
     target = html.escape(str(report.get("target", "-")))
     generated_at = html.escape(str(report.get("generated_at", "")))
@@ -38,10 +38,10 @@ def render_html_dossier(report: dict[str, Any]) -> str:
             f"</div>"
         )
     if not findings_html:
-        findings_html = '<div class="muted">یافته ریسک‌دار یا سرنخ ویژه‌ای ثبت نشده است.</div>'
+        findings_html = '<div class="muted">No notable findings or risk indicators recorded.</div>'
 
     return f"""<!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -62,7 +62,7 @@ def render_html_dossier(report: dict[str, Any]) -> str:
       padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }}
     header h1 {{ margin: 0; font-size: 1.4rem; color: var(--mauve); }}
-    .meta {{ font-size: 0.85rem; color: var(--muted); direction: ltr; }}
+    .meta {{ font-size: 0.85rem; color: var(--muted); }}
     main {{ max-width: 1280px; margin: 24px auto; padding: 0 20px; display: grid; gap: 20px; }}
     .kpi-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }}
     .card {{
@@ -73,11 +73,11 @@ def render_html_dossier(report: dict[str, Any]) -> str:
     h2 {{ margin-top: 0; font-size: 1.1rem; color: var(--teal); border-bottom: 1px solid var(--border); padding-bottom: 8px; }}
     .finding {{
       display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px;
-      background: var(--surface); border-radius: 8px; margin-bottom: 8px; border-right: 4px solid var(--accent);
+      background: var(--surface); border-radius: 8px; margin-bottom: 8px; border-left: 4px solid var(--accent);
     }}
-    .finding.sev-high {{ border-right-color: var(--red); }}
-    .finding.sev-medium {{ border-right-color: var(--yellow); }}
-    .finding.sev-low {{ border-right-color: var(--teal); }}
+    .finding.sev-high {{ border-left-color: var(--red); }}
+    .finding.sev-medium {{ border-left-color: var(--yellow); }}
+    .finding.sev-low {{ border-left-color: var(--teal); }}
     .badge {{
       font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
       background: var(--border); color: var(--text); min-width: 68px; text-align: center;
@@ -89,47 +89,46 @@ def render_html_dossier(report: dict[str, Any]) -> str:
     }}
     svg {{ width: 100%; height: 100%; }}
     .node-label {{ fill: var(--text); font-size: 11px; pointer-events: none; }}
-    .edge-label {{ fill: var(--muted); font-size: 9px; pointer-events: none; }}
     input.search {{
       width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text); margin-bottom: 12px;
     }}
     pre {{
       background: var(--surface); padding: 14px; border-radius: 8px; overflow: auto;
-      max-height: 460px; direction: ltr; text-align: left; font-size: 0.82rem; color: var(--green);
+      max-height: 460px; font-size: 0.82rem; color: var(--green);
     }}
   </style>
 </head>
 <body>
   <header>
     <div>
-      <h1>Sokho Finder v2.0 — پرونده هوشمند OSINT</h1>
-      <div class="muted">حالت: {mode} | هدف: <span style="direction:ltr;display:inline-block;">{target}</span></div>
+      <h1>Sokho Finder v2.0 — OSINT Intelligence Dossier</h1>
+      <div class="muted">Mode: {mode} | Target: {target}</div>
     </div>
     <div class="meta">Generated: {generated_at}</div>
   </header>
   <main>
     <section class="kpi-grid">
-      <div class="card"><div class="kpi-val">{stats.get("exposure_score", 0)}/100</div><div class="kpi-label">شاخص سطح تماس (Exposure)</div></div>
-      <div class="card"><div class="kpi-val">{stats.get("node_count", 0)}</div><div class="kpi-label">موجودیت‌های کشف‌شده</div></div>
-      <div class="card"><div class="kpi-val">{stats.get("edge_count", 0)}</div><div class="kpi-label">روابط همبستگی</div></div>
-      <div class="card"><div class="kpi-val">{stats.get("finding_count", 0)}</div><div class="kpi-label">یافته‌ها و هشدارها</div></div>
+      <div class="card"><div class="kpi-val">{stats.get("exposure_score", 0)}/100</div><div class="kpi-label">Exposure Score</div></div>
+      <div class="card"><div class="kpi-val">{stats.get("node_count", 0)}</div><div class="kpi-label">Discovered Entities</div></div>
+      <div class="card"><div class="kpi-val">{stats.get("edge_count", 0)}</div><div class="kpi-label">Correlated Relations</div></div>
+      <div class="card"><div class="kpi-val">{stats.get("finding_count", 0)}</div><div class="kpi-label">Findings & Alerts</div></div>
     </section>
 
     <section class="card">
-      <h2>گراف ارتباطی موجودیت‌ها (Interactive Graph)</h2>
+      <h2>Interactive Entity Relationship Graph</h2>
       <div id="graph-box"><svg id="graph-svg" viewBox="0 0 900 420"></svg></div>
-      <div id="node-inspector" class="muted" style="margin-top:8px;">روی هر گره کلیک کنید تا جزئیات آن نمایش داده شود.</div>
+      <div id="node-inspector" class="muted" style="margin-top:8px;">Click any node to inspect entity details.</div>
     </section>
 
     <section class="card">
-      <h2>یافته‌های کلیدی و سرنخ‌ها</h2>
+      <h2>Key Findings & Leads</h2>
       {findings_html}
     </section>
 
     <section class="card">
-      <h2>داده‌های خام ساختاریافته (JSON)</h2>
-      <input class="search" id="json-filter" placeholder="جستجو در خطوط JSON..." />
+      <h2>Structured Raw Data (JSON)</h2>
+      <input class="search" id="json-filter" placeholder="Filter JSON lines..." />
       <pre id="raw-json">{html.escape(report_json)}</pre>
     </section>
   </main>
@@ -150,7 +149,7 @@ def render_html_dossier(report: dict[str, Any]) -> str:
       const nodes = graphData.nodes || [];
       const edges = graphData.edges || [];
       if (!nodes.length) {{
-        inspector.textContent = "گراف فقط در اسکن‌های ترکیبی یا دارای موجودیت ترسیم می‌شود.";
+        inspector.textContent = "Entity graph is available for combined scans or targets with correlated entities.";
         return;
       }}
       const W = 900, H = 420, cx = W / 2, cy = H / 2;
@@ -194,7 +193,7 @@ def render_html_dossier(report: dict[str, Any]) -> str:
         t.textContent = (n.label || "").slice(0, 22);
         g.appendChild(c); g.appendChild(t);
         g.addEventListener("click", () => {{
-          inspector.textContent = `[${{n.type}}] ${{n.label}} — ${{n.meta || "بدون متادیتای اضافه"}}`;
+          inspector.textContent = `[${{n.type}}] ${{n.label}} — ${{n.meta || "No extra metadata"}}`;
         }});
         svg.appendChild(g);
       }});
