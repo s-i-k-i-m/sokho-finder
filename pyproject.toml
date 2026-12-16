@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sokho-finder"
+version = "0.1.0"
+description = "Sokho Finder — ابزار یکپارچه جمع‌آوری اطلاعات متن‌باز (OSINT) بر پایه Sherlock و ابزارهای مکمل"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Sokho Finder Team" }
+]
+dependencies = [
+    "typer>=0.12.0",
+    "rich>=13.7.0",
+    "sherlock-project>=0.15.0",
+]
+
+[project.scripts]
+sokho = "sokho.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sokho"]
